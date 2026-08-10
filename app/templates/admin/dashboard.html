@@ -1,0 +1,209 @@
+{% extends 'dashboard_layout.html' %}
+{% block title %}Admin Dashboard — VitaPulse{% endblock %}
+{% block page_title %}Admin Control Panel{% endblock %}
+{% block content %}
+<div class="nutr-page">
+  <div class="nutr-header">
+    <div class="nutr-title-group">
+      <div class="nutr-icon-wrap" style="background:rgba(239,68,68,.15);color:#ef4444"><i data-lucide="shield"></i></div>
+      <div><h1 class="nutr-title">Admin Control Panel</h1><p class="nutr-subtitle">Manage users, support messages &amp; outbreak alerts</p></div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem">
+    <div class="report-stat">
+      <div class="report-stat-val" style="color:var(--teal)">{{ stats.total_users }}</div>
+      <div class="report-stat-label">Total Users</div>
+    </div>
+    <div class="report-stat">
+      <div class="report-stat-val" style="color:#3b82f6">{{ stats.active_today }}</div>
+      <div class="report-stat-label">Active Today</div>
+    </div>
+    <div class="report-stat">
+      <div class="report-stat-val" style="color:#22c55e">{{ stats.new_this_week }}</div>
+      <div class="report-stat-label">New This Week</div>
+    </div>
+    <div class="report-stat">
+      <div class="report-stat-val" style="color:#f59e0b">{{ stats.open_messages }}</div>
+      <div class="report-stat-label">Open Support Msgs</div>
+    </div>
+  </div>
+
+  <!-- Quick links – ALL buttons now use nutr-btn-teal -->
+  <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1.5rem">
+    <a href="{{ url_for('admin.users_index') }}" class="nutr-btn nutr-btn-teal"><i data-lucide="users"></i> Manage Users</a>
+    <a href="{{ url_for('admin.messages_index') }}" class="nutr-btn nutr-btn-teal"><i data-lucide="mail"></i> Support Messages</a>
+    <a href="{{ url_for('admin.outbreaks_index') }}" class="nutr-btn nutr-btn-teal"><i data-lucide="alert-triangle"></i> Outbreak Alerts</a>
+    <a href="{{ url_for('admin.export_users_csv') }}" class="nutr-btn nutr-btn-teal"><i data-lucide="download"></i> Export Users CSV</a>
+    <a href="{{ url_for('admin.activity_history') }}" class="nutr-btn nutr-btn-teal"><i data-lucide="clock"></i> Admin Activity History</a>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem">
+    <!-- Broadcast notification -->
+    <div class="nutr-card">
+      <div class="nutr-card-head"><i data-lucide="bell"></i><h3>Broadcast Notification</h3></div>
+      <form method="POST" action="{{ url_for('admin.broadcast_notification') }}">
+        <div style="margin-bottom:.75rem">
+          <label style="font-size:.76rem;color:var(--muted);display:block;margin-bottom:.3rem">Title *</label>
+          <input type="text" name="title" required placeholder="Notification title" class="nutr-input" style="width:100%">
+        </div>
+        <div style="margin-bottom:.75rem">
+          <label style="font-size:.76rem;color:var(--muted);display:block;margin-bottom:.3rem">Message</label>
+          <textarea name="body" rows="2" placeholder="Optional detail..." class="nutr-input" style="width:100%;resize:none"></textarea>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.75rem">
+          <div>
+            <label style="font-size:.76rem;color:var(--muted);display:block;margin-bottom:.3rem">Type</label>
+            <select name="type" class="nutr-input" style="width:100%">
+              <option value="info">ℹ️ Info</option>
+              <option value="tip">💡 Tip</option>
+              <option value="success">✅ Success</option>
+              <option value="warning">⚠️ Warning</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:.76rem;color:var(--muted);display:block;margin-bottom:.3rem">Send To</label>
+            <div style="display:grid;gap:.5rem">
+              <select name="target_type" id="broadcastTargetType" class="nutr-input" style="width:100%">
+                <option value="all">All Users</option>
+                <option value="user">Specific User</option>
+              </select>
+              <div id="broadcastUserSearchWrapper" style="display:none;position:relative;">
+                <input type="text" id="broadcastUserSearch" placeholder="Search by name or email" class="nutr-input" style="width:100%" autocomplete="off">
+                <input type="hidden" name="target_user_id" id="broadcastTargetUserId">
+                <div id="broadcastUserSuggestions" style="position:absolute;top:100%;left:0;width:100%;background:#fff;border:1px solid rgba(148,163,184,.4);border-top:none;max-height:220px;overflow:auto;z-index:50;display:none"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="nutr-btn nutr-btn-teal" style="width:100%"><i data-lucide="send"></i> Send Notification</button>
+      </form>
+    </div>
+  </div><!-- /broadcast grid -->
+
+  <script>
+  (function () {
+    var targetType = document.getElementById('broadcastTargetType');
+    var searchWrapper = document.getElementById('broadcastUserSearchWrapper');
+    var searchInput = document.getElementById('broadcastUserSearch');
+    var hiddenId = document.getElementById('broadcastTargetUserId');
+    var suggestions = document.getElementById('broadcastUserSuggestions');
+    var currentFetch = null;
+
+    function resetSearch() {
+      hiddenId.value = '';
+      searchInput.value = '';
+      suggestions.style.display = 'none';
+      suggestions.innerHTML = '';
+    }
+
+    function showSuggestions(items) {
+      if (!items || !items.length) {
+        suggestions.style.display = 'none';
+        suggestions.innerHTML = '';
+        return;
+      }
+      suggestions.innerHTML = items.map(function (user) {
+        return '<button type="button" class="suggestion-item" data-id="' + user.id + '" style="width:100%;border:none;background:none;padding:.6rem .75rem;text-align:left;cursor:pointer;color:#0f172a">' +
+          '<div style="font-weight:600">' + user.full_name + '</div>' +
+          '<div style="font-size:.8rem;color:#64748b">' + user.email + '</div>' +
+          '</button>';
+      }).join('');
+      suggestions.style.display = 'block';
+    }
+
+    function searchUsers(query) {
+      if (!query || query.length < 2) {
+        showSuggestions([]);
+        hiddenId.value = '';
+        return;
+      }
+      if (currentFetch) {
+        currentFetch.abort();
+      }
+      currentFetch = new AbortController();
+      fetch('{{ url_for('admin.search_users') }}?q=' + encodeURIComponent(query), { signal: currentFetch.signal })
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          showSuggestions(data.slice(0, 6));
+        })
+        .catch(function () {
+          showSuggestions([]);
+        });
+    }
+
+    targetType.addEventListener('change', function () {
+      if (targetType.value === 'user') {
+        searchWrapper.style.display = 'block';
+        searchInput.focus();
+      } else {
+        searchWrapper.style.display = 'none';
+        resetSearch();
+      }
+    });
+
+    searchInput.addEventListener('input', function () {
+      hiddenId.value = '';
+      searchUsers(searchInput.value.trim());
+    });
+
+    suggestions.addEventListener('click', function (event) {
+      var button = event.target.closest('button.suggestion-item');
+      if (!button) return;
+      hiddenId.value = button.getAttribute('data-id') || '';
+      searchInput.value = button.querySelector('div').innerText || '';
+      suggestions.style.display = 'none';
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!searchWrapper.contains(event.target)) {
+        suggestions.style.display = 'none';
+      }
+    });
+  })();
+  </script>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem">
+    <!-- Recent users -->
+    <div class="nutr-card">
+      <div class="nutr-card-head"><i data-lucide="user-plus"></i><h3>Recent Users</h3></div>
+      {% for u in recent_users %}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.83rem">
+        <div>
+          <strong>{{ u.full_name }}</strong>
+          <div style="color:var(--muted);font-size:.75rem">{{ u.email }}</div>
+        </div>
+        <span style="font-size:.7rem;padding:.15rem .5rem;border-radius:999px;background:rgba(0,200,151,.1);color:var(--teal)">{{ u.role }}</span>
+      </div>
+      {% else %}
+      <p style="color:var(--muted);text-align:center;padding:1rem">No users yet.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Recent support messages -->
+    <div class="nutr-card">
+      <div class="nutr-card-head"><i data-lucide="message-square"></i><h3>Recent Support Messages</h3>
+        <a href="{{ url_for('admin.messages_index') }}" style="margin-left:auto;font-size:.72rem;color:var(--teal)">View All →</a>
+      </div>
+      {% for m in recent_messages %}
+      <a href="{{ url_for('admin.message_view', mid=m.id) }}" style="display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:.83rem;color:inherit;text-decoration:none">
+        <div>
+          <strong>{{ m.subject[:50] }}{% if m.subject|length > 50 %}...{% endif %}</strong>
+          <div style="color:var(--muted);font-size:.75rem">{{ m.full_name }} · {{ m.created_at }}</div>
+        </div>
+        <span style="font-size:.7rem;padding:.15rem .45rem;border-radius:999px;flex-shrink:0;
+          background:{% if m.status=='open' %}rgba(245,158,11,.15);color:#f59e0b{% elif m.status=='replied' %}rgba(34,197,94,.15);color:#22c55e{% else %}rgba(100,116,139,.15);color:#94a3b8{% endif %}">
+          {{ m.status }}
+        </span>
+      </a>
+      {% else %}
+      <div style="text-align:center;padding:2rem;color:var(--muted)">
+        <i data-lucide="inbox" style="width:32px;height:32px;opacity:.3;margin-bottom:.5rem"></i>
+        <p>No messages yet. Messages from users and the homepage contact form appear here.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

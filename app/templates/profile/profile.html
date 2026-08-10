@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — VitaPulse{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block body %}
+<a href="{{ url_for('dashboard.index') }}" class="settings-back" style="position:fixed;top:1.5rem;left:1.5rem;display:inline-flex;align-items:center;gap:.45rem;padding:.55rem 1rem;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text-2);font-size:.82rem;font-weight:600;text-decoration:none;z-index:50;">
+  <i data-lucide="arrow-left"></i><span>Back to Dashboard</span>
+</a>
+
+<div class="profile-page">
+  <div class="profile-card premium">
+
+    <!-- Avatar + name row -->
+    <div class="profile-head">
+      <div class="avatar-large">
+        {% if user.avatar_url %}
+          <img src="{{ user.avatar_url }}" alt="avatar">
+        {% else %}
+          <span>{{ user.full_name[:1].upper() }}</span>
+        {% endif %}
+      </div>
+      <div class="profile-name-role">
+        <h1>{{ user.full_name }}</h1>
+        <p class="role-badge">{{ user.role|title }}</p>
+      </div>
+    </div>
+
+    <!-- Info rows (read-only summary) -->
+    <div class="profile-info-grid">
+      <div class="info-field">
+        <label><i data-lucide="user"></i> Full Name</label>
+        <p>{{ user.full_name }}</p>
+      </div>
+      <div class="info-field">
+        <label><i data-lucide="mail"></i> Email Address</label>
+        <p>{{ user.email }}</p>
+      </div>
+      <div class="info-field">
+        <label><i data-lucide="phone"></i> Phone Number</label>
+        <p>{{ user.phone or 'Not provided' }}</p>
+      </div>
+      <div class="info-field">
+        <label><i data-lucide="calendar"></i> Member Since</label>
+        <p>{{ user.created_at|default('N/A') }}</p>
+      </div>
+      <div class="info-field">
+        <label><i data-lucide="target"></i> Goal</label>
+        <p>{{ user.goal|default('Not set')|title }}</p>
+      </div>
+      <div class="info-field">
+        <label><i data-lucide="activity"></i> Activity Level</label>
+        <p>
+          {% set al = user.activity_level|float(1.55) %}
+          {% if al <= 1.2 %}Sedentary{% elif al <= 1.4 %}Lightly Active{% elif al <= 1.6 %}Moderately Active{% elif al <= 1.8 %}Very Active{% else %}Extra Active{% endif %}
+        </p>
+      </div>
+    </div>
+
+    {% if user.bio %}
+    <div class="info-field" style="margin-bottom:1.5rem">
+      <label><i data-lucide="quote"></i> Bio</label>
+      <p>{{ user.bio }}</p>
+    </div>
+    {% endif %}
+
+    <div class="action-center">
+      <a href="{{ url_for('profile.settings', tab='profile') }}" class="btn-edit">
+        <i data-lucide="settings"></i> Edit in Settings
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

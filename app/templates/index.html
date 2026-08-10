@@ -1,0 +1,602 @@
+{% extends 'base.html' %}
+{% block title %}VitaPulse — Your Journey to Wellness{% endblock %}
+{% block extra_css %}
+<!-- Load Landing Page and Chatbot CSS --><link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<!-- ═══════════════════ FLOATING NAVBAR ═══════════════════════ -->
+<nav class="lnav" id="lnav">
+  <div class="lnav-inner">
+    <!-- Logo -->
+    <a href="/" class="lnav-brand">
+      <img src="{{ url_for('static', filename='images/Vita_pulse.png') }}" alt="VitaPulse" class="lnav-logo"/>
+      <span class="lnav-title">VITAPULSE</span>
+    </a>
+
+    <!-- Center links -->
+    <ul class="lnav-links" id="lnavLinks">
+      <li><a href="#home"     class="lnav-link">Home</a></li>
+      <!-- <li><a href="#bmi"      class="lnav-link">BMI Calculator</a></li> -->
+      <li><a href="#wellness" class="lnav-link">Wellness</a></li>
+      <li><a href="#about"    class="lnav-link">About</a></li>
+      <li><a href="#contact-section" class="lnav-link">Contact</a></li>
+    </ul>
+
+    <!-- Right: search + auth -->
+    <div class="lnav-right">
+      <!-- Search box -->
+      <div class="lnav-search">
+        <i data-lucide="search" class="search-icon"></i>
+        <input type="text" placeholder="Search..." class="search-input"/>
+      </div>
+
+      <!-- Auth buttons -->
+      {% if current_user.logged_in %}
+        <a href="{{ url_for('dashboard.index') }}" class="btn-register" style="background:var(--grad-teal);color:#000">
+          <i data-lucide="layout-dashboard" style="width:16px;height:16px;display:inline;vertical-align:middle;margin-right:4px"></i>
+          Dashboard
+        </a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn-login">
+          <i data-lucide="user"></i>
+          <span>Login</span>
+        </a>
+        <a href="{{ url_for('auth.register') }}" class="btn-register">Register</a>
+      {% endif %}
+
+      <!-- Mobile hamburger -->
+      <button class="hamburger" id="hamburger"><i data-lucide="menu"></i></button>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#home"     class="mob-link">Home</a>
+    <!-- <a href="#bmi"      class="mob-link">BMI Calculator</a> -->
+    <a href="#wellness" class="mob-link">Wellness</a>
+    <a href="#about"    class="mob-link">About</a>
+    <a href="#contact-section" class="mob-link">Contact</a>
+    <div class="mob-auth">
+      {% if current_user.logged_in %}
+        <a href="{{ url_for('dashboard.index') }}" class="btn-register w-full">Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn-login w-full">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn-register w-full">Register</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+
+<!-- ═══════════════════ HERO SECTION ══════════════════════════ -->
+<!-- ✅ ADDED ID: hero-section -->
+<section class="hero" id="hero-section">
+  <!-- Animated blob background — exact Figma glows -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <!-- Grid overlay pattern -->
+  <div class="hero-grid"></div>
+
+  <!-- Hero text -->
+  <div class="hero-text" id="heroText">
+    <h1 class="hero-h1">
+      Your Journey to<br/>
+      <span class="grad-text-green">Wellness</span>
+    </h1>
+    <p class="hero-sub">Transform your health with AI-powered insights and personalized care</p>
+  </div>
+
+  <!-- Carousel container — 3D tilt, center scale, blur sides -->
+  <div class="carousel-wrap">
+    <div class="carousel-viewport" id="carouselVP">
+      <div class="carousel-track" id="carouselTrack">
+        {% set cards = [
+          ('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&h=800&fit=crop','Develop Healthy Habits','emerald'),
+          ('https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1200&h=800&fit=crop','Track Your Fitness','cyan'),
+          ('https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1200&h=800&fit=crop','Eat Clean, Live Strong','orange'),
+          ('https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=1200&h=800&fit=crop','Consult Health Experts','teal'),
+          ('https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1200&h=800&fit=crop','Transform Your Body','purple'),
+          ('https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=1200&h=800&fit=crop','Stay Mentally Fit','indigo'),
+          ('https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=1200&h=800&fit=crop','Build Strength & Power','red'),
+          ('https://images.unsplash.com/photo-1599058917212-d750089bc07e?w=1200&h=800&fit=crop','Find Your Balance','green'),
+          ('https://images.unsplash.com/photo-1518611012118-696072aa579a?w=1200&h=800&fit=crop','Achieve Peak Performance','blue'),
+          ('https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=1200&h=800&fit=crop','Unlock Your Potential','emerald'),
+        ] %}
+        {% for img, title, color in cards %}
+        <div class="c-card c-{{ color }}" data-index="{{ loop.index0 }}">
+          <img src="{{ img }}" alt="{{ title }}" loading="lazy"/>
+          <div class="c-overlay c-ov-{{ color }}"></div>
+          <!-- Glassmorphism text panel — exact Figma -->
+          <div class="c-panel">
+            <h3 class="c-title">{{ title }}</h3>
+            <div class="c-bar"></div>
+          </div>
+          <!-- Neon glow on center card -->
+          <div class="c-glow"></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Nav arrows -->
+    <button class="car-btn car-prev" id="carPrev"><i data-lucide="chevron-left"></i></button>
+    <button class="car-btn car-next" id="carNext"><i data-lucide="chevron-right"></i></button>
+  </div>
+
+  <!-- CTA buttons — floating animation -->
+  <div class="hero-cta" id="heroCTA">
+    <a href="{{ url_for('auth.register') }}" class="btn-get-started">
+      <span>Get Started</span>
+      <i data-lucide="arrow-right"></i>
+      <div class="btn-ripple"></div>
+    </a>
+    <a href="#about" class="btn-learn-more">
+      <span>Learn More</span>
+    </a>
+  </div>
+
+  <!-- Dot indicators -->
+  <div class="car-dots" id="carDots">
+    {% for img, title, color in cards %}
+    <button class="car-dot {% if loop.first %}active{% endif %}" data-i="{{ loop.index0 }}"></button>
+    {% endfor %}
+  </div>
+</section>
+
+
+<!-- ═══════════════════ CATEGORY CARDS WITH EXPANDABLE FEATURES ═══════════════════ -->
+<!-- ✅ wellness already has id="wellness" -->
+<section class="cats" id="wellness">
+  <div style="max-width:1400px;margin:0 auto;padding:0 2rem">
+    <div class="cats-grid">
+
+      <!-- ── FITNESS BOX ─────────────────────────────────────────────────────── -->
+      <!-- ✅ ADDED ID: fitness-section -->
+      <div class="cat-expand-wrap" id="fitness-section">
+        <!-- Main card (click to expand) -->
+        <div class="cat-card cat-fitness cat-expandable" onclick="expandCat('fitness')" style="cursor:pointer">
+          <div class="cat-bg">
+            <img src="https://images.unsplash.com/photo-1750521279808-f66baaed923d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080" alt="Fitness"/>
+            <div class="cat-ov cat-ov-yellow"></div>
+          </div>
+          <div class="cat-badge cat-badge-gold" id="fitnessBadge">
+            {% if current_user.logged_in %}Explore →{% else %}Login Required{% endif %}
+          </div>
+          <div class="cat-neon cat-neon-gold"></div>
+          <div class="cat-body">
+            <i data-lucide="dumbbell" class="cat-icon"></i>
+            <h2 class="cat-title">Fitness</h2>
+            <p class="cat-desc">Build strength, endurance, and transform your body with expert guidance</p>
+            <div class="cat-cta">
+              <span>Explore Fitness</span>
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <!-- Fitness features panel — hidden by default, shown on click -->
+        <div class="cat-features-panel" id="fitnessPanel">
+          <div class="cfp-header">
+            <i data-lucide="dumbbell" style="width:18px;height:18px;color:#eab308"></i>
+            <span>Fitness Features</span>
+            <span style="font-size:.7rem;padding:.15rem .5rem;border-radius:999px;background:rgba(234,179,8,.15);color:#eab308;font-weight:700;margin-left:.5rem">
+              {% if current_user.logged_in %}ACTIVE{% else %}LOGIN REQUIRED{% endif %}
+            </span>
+            <button onclick="collapseCat('fitness')" style="margin-left:auto;background:none;border:none;color:#64748b;cursor:pointer;font-size:1.2rem;line-height:1">&times;</button>
+          </div>
+          <div class="cfp-grid">
+            {% set ff = [
+              ('dumbbell','Workout Plan Generator','Calorie-burn plans per body part based on your BMI & goal','wellness.workout_plan','#eab308'),
+              ('heart-pulse','Workout Tracker','Log daily workouts, duration and calories burned','health.workout_index','#ef4444'),
+              ('trending-up','Weight Tracker','Track weight trends with 14-day charts','health.weight_index','#f97316'),
+              ('moon','Sleep Tracker','Log nightly sleep, quality and bedtime patterns','health.sleep_index','#a855f7'),
+              ('wallet','Expense Tracker','Track medical spending with charts & PDF reports','wellness.expense_index','#22c55e'),
+              ('bar-chart-2','Reports & PDF','Download full health reports with all data','nutrition.reports_index','#4A9EFF'),
+            ] %}
+            {% for ico,name,desc,route,col in ff %}
+            <a href="{% if current_user.logged_in %}{{ url_for(route) }}{% else %}{{ url_for('auth.login') }}?next={{ url_for(route) }}{% endif %}"
+               class="cfp-card">
+              <i data-lucide="{{ ico }}" style="color:{{ col }};width:20px;height:20px;flex-shrink:0"></i>
+              <div>
+                <div class="cfp-name">{{ name }}</div>
+                <div class="cfp-desc">{{ desc }}</div>
+                {% if not current_user.logged_in %}<div class="cfp-lock">🔒 Login to access</div>{% endif %}
+              </div>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- ── HEALTH BOX ──────────────────────────────────────────────────────── -->
+      <!-- ✅ ADDED ID: health-section -->
+      <div class="cat-expand-wrap" id="health-section">
+        <!-- Main card -->
+        <div class="cat-card cat-health cat-expandable" onclick="expandCat('health')" style="cursor:pointer">
+          <div class="cat-bg">
+            <img src="https://images.unsplash.com/photo-1767611125032-20b291ec1c5e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080" alt="Health"/>
+            <div class="cat-ov cat-ov-orange"></div>
+          </div>
+          <div class="cat-badge cat-badge-orange" id="healthBadge">
+            {% if current_user.logged_in %}Explore →{% else %}Login Required{% endif %}
+          </div>
+          <div class="cat-neon cat-neon-orange"></div>
+          <div class="cat-body">
+            <i data-lucide="heart" class="cat-icon"></i>
+            <h2 class="cat-title">Health</h2>
+            <p class="cat-desc">Nurture your wellbeing through holistic health and mindful practices</p>
+            <div class="cat-cta">
+              <span>Explore Health</span>
+              <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <!-- Health features panel -->
+        <div class="cat-features-panel" id="healthPanel">
+          <div class="cfp-header">
+            <i data-lucide="heart" style="width:18px;height:18px;color:#f97316"></i>
+            <span>Health Features</span>
+            <span style="font-size:.7rem;padding:.15rem .5rem;border-radius:999px;background:rgba(249,115,22,.15);color:#f97316;font-weight:700;margin-left:.5rem">
+              {% if current_user.logged_in %}ACTIVE{% else %}LOGIN REQUIRED{% endif %}
+            </span>
+            <button onclick="collapseCat('health')" style="margin-left:auto;background:none;border:none;color:#64748b;cursor:pointer;font-size:1.2rem;line-height:1">&times;</button>
+          </div>
+          <div class="cfp-grid">
+            {% set hf = [
+              ('activity','Health Risk Predictor','AI risk scoring from BMI, food & activity level','wellness.health_risk','#ef4444'),
+              ('cross','First Aid Guide','20 step-by-step emergency guides','wellness.first_aid','#00C897'),
+              ('pill','Medicine Checker','Reminders with real-time notifications','wellness.medicine_index','#4A9EFF'),
+              ('map-pin','Healthcare Finder','Find hospitals, clinics & pharmacies near you','wellness.healthcare_finder','#22c55e'),
+              ('stethoscope','Specialist Navigator','Find the right doctor for your symptoms','wellness.specialist_navigator','#a855f7'),
+              ('smile','Mood Tracker','Log mood & energy daily with 30-day charts','health.mood_index','#f59e0b'),
+              ('scale','BMI Calculator','Calculate and track BMI history','nutrition.bmi_index','#3b82f6'),
+              ('mail','Contact Support','Send messages to admin team','wellness.support_index','#818cf8'),
+            ] %}
+            {% for ico,name,desc,route,col in hf %}
+            <a href="{% if current_user.logged_in %}{{ url_for(route) }}{% else %}{{ url_for('auth.login') }}?next={{ url_for(route) }}{% endif %}"
+               class="cfp-card">
+              <i data-lucide="{{ ico }}" style="color:{{ col }};width:20px;height:20px;flex-shrink:0"></i>
+              <div>
+                <div class="cfp-name">{{ name }}</div>
+                <div class="cfp-desc">{{ desc }}</div>
+                {% if not current_user.logged_in %}<div class="cfp-lock">🔒 Login to access</div>{% endif %}
+              </div>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /cats-grid -->
+  </div><!-- /max-width -->
+</section>
+
+<!-- Feature panel styles & JS -->
+<style>
+.cats { padding: 3rem 0; }
+.cat-expand-wrap { display: flex; flex-direction: column; gap: 0; }
+.cat-card.cat-expandable { border-radius: 20px 20px 0 0; margin-bottom: 0; }
+.cat-card:not(.cat-expandable) { border-radius: 20px; }
+.cat-features-panel {
+  background: linear-gradient(135deg, rgba(15,22,41,0.98), rgba(20,30,50,0.98));
+  border: 1px solid rgba(255,255,255,.1);
+  border-top: none;
+  border-radius: 0 0 20px 20px;
+  padding: 1.25rem;
+  display: none;
+}
+.cat-features-panel.open { display: block; }
+.cfp-header {
+  display: flex; align-items: center; gap: .6rem;
+  font-weight: 700; font-size: .95rem; color: #fff;
+  margin-bottom: 1rem; padding-bottom: .75rem;
+  border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.cfp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: .75rem;
+}
+.cfp-card {
+  display: flex; align-items: flex-start; gap: .65rem;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 12px; padding: .85rem;
+  text-decoration: none; color: inherit;
+  transition: background .2s, transform .15s;
+}
+.cfp-card:hover { background: rgba(255,255,255,.09); transform: translateY(-2px); }
+.cfp-name { font-weight: 700; font-size: .85rem; color: #fff; margin-bottom: .2rem; }
+.cfp-desc { font-size: .74rem; color: #64748b; line-height: 1.5; }
+.cfp-lock { font-size: .7rem; color: #f59e0b; margin-top: .3rem; }
+
+@media (max-width: 768px) {
+  .cats-grid { grid-template-columns: 1fr !important; }
+  .cfp-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 480px) {
+  .cfp-grid { grid-template-columns: 1fr; }
+  .cats { padding: 1.5rem 0; }
+}
+</style>
+
+<script>
+function expandCat(cat) {
+  var panel = document.getElementById(cat + 'Panel');
+  if (!panel) return;
+  if (panel.classList.contains('open')) {
+    panel.classList.remove('open');
+    return;
+  }
+  // Close other panels
+  document.querySelectorAll('.cat-features-panel').forEach(function(p) { p.classList.remove('open'); });
+  panel.classList.add('open');
+  // Scroll panel into view smoothly
+  setTimeout(function() { panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 80);
+  if (window.lucide) lucide.createIcons();
+}
+function collapseCat(cat) {
+  var panel = document.getElementById(cat + 'Panel');
+  if (panel) panel.classList.remove('open');
+}
+{% if current_user.logged_in %}
+document.addEventListener('DOMContentLoaded', function() {
+  // Auto-open both panels for logged-in users
+  ['fitnessPanel','healthPanel'].forEach(function(id) {
+    var p = document.getElementById(id);
+    if (p) p.classList.add('open');
+  });
+  if (window.lucide) lucide.createIcons();
+});
+{% endif %}
+</script>
+
+
+
+
+<!-- ═══════════════════ GET STARTED CTA ═══════════════════════ -->
+<!-- ✅ ADDED ID: cta-section -->
+<section class="cta-section" id="cta-section">
+  <div class="cta-bg-blur cta-blur-1"></div>
+  <div class="cta-bg-blur cta-blur-2"></div>
+  <div class="cta-inner">
+    <div class="cta-sparkle-wrap">
+      <i data-lucide="sparkles" class="cta-sparkle"></i>
+    </div>
+    <h2 class="cta-h2">
+      Ready to Transform Your<br/>
+      <span class="grad-text-green">Life?</span>
+    </h2>
+    <p class="cta-sub">Get your personalized health and fitness plan in just a few minutes</p>
+    <a href="{{ url_for('auth.register') }}" class="cta-btn">
+      <span>Get Started Now</span>
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+      </svg>
+    </a>
+    <p class="cta-note">No credit card required • Free personalized plan • Join 10,000+ members</p>
+  </div>
+</section>
+
+
+<!-- ═══════════════════ TEAM SECTION ═══════════════════════════ -->
+<!-- ✅ ADDED ID: team-section -->
+<section class="team" id="team-section">
+  <!-- animated blobs -->
+  <div class="team-blob team-blob-1"></div>
+  <div class="team-blob team-blob-2"></div>
+  <!-- grid overlay -->
+  <div class="team-grid-bg"></div>
+  <!-- floating particles -->
+  <div class="particles" id="particles"></div>
+
+  <div class="team-inner">
+    <div class="team-hdr" data-anim>
+      <div class="team-icon-wrap">
+        <i data-lucide="users" class="team-icon"></i>
+      </div>
+      <h2 class="team-h2">Meet the <span class="grad-text-green">Team</span></h2>
+      <p class="team-sub">Passionate individuals building the future of health and wellness</p>
+    </div>
+
+    <div class="team-cards">
+      {% set members = [
+        ('Yasif Ansari',         'Scrum Master', 'brain',  'purple-pink'),
+        ('Pratik Gelal',         'Developer',    'code-2', 'gold-orange'),
+        ('Shreeyaas Maharjan',   'Developer',    'code-2', 'blue-cyan'),
+        ('Princess Bhandari',    'Developer',    'code-2', 'pink-rose'),
+        ('Saksham Shrestha',     'Developer',    'code-2', 'orange-amber'),
+        ('Kritagya Shrestha',    'Developer',    'code-2', 'emerald-green'),
+      ] %}
+      {% for name, role, icon, grad in members %}
+      <div class="tm-card" data-anim data-delay="{{ loop.index0 * 100 }}">
+        <div class="tm-glow-border"></div>
+        <!-- Avatar circle with spinning dashed ring -->
+        <div class="tm-av-wrap">
+          <div class="tm-av tm-av-{{ grad }}">
+            <div class="tm-av-inner">
+              <i data-lucide="{{ icon }}" class="tm-av-icon"></i>
+            </div>
+          </div>
+          <div class="tm-ring tm-ring-{{ grad }}"></div>
+        </div>
+        <div class="tm-info">
+          <h3 class="tm-name">{{ name }}</h3>
+          <p class="tm-role">{{ role }}</p>
+          <div class="tm-deco">
+            <div class="tm-line"></div>
+            <i data-lucide="zap" class="tm-zap"></i>
+            <div class="tm-line"></div>
+          </div>
+        </div>
+        <!-- Shimmer sweep on hover -->
+        <div class="tm-shimmer"></div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Bottom motto badge -->
+    <div class="team-motto" data-anim>
+      <i data-lucide="zap" class="motto-zap left"></i>
+      <span>Empowering wellness, one line of code at a time</span>
+      <i data-lucide="zap" class="motto-zap right"></i>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════ CONTACT SECTION (professional background + fixed message icon) ═══════════════════ -->
+<!-- ✅ contact-section already has id="contact-section" -->
+<section class="contact-simple" id="contact-section">
+  <!-- Same animated blurs as Team section -->
+  <div class="contact-blur-1"></div>
+  <div class="contact-blur-2"></div>
+  <!-- Grid overlay (identical to Team section) -->
+  <div class="contact-grid-overlay"></div>
+
+  <div class="contact-container-simple">
+    <div class="contact-header-simple">
+      <!-- Icon wrapper same as team section -->
+      <div class="team-icon-wrap">
+        <i data-lucide="mail" class="team-icon"></i>
+      </div>
+      <h2 class="team-h2">Get in <span class="grad-text-green">Touch</span></h2>
+      <p class="team-sub">We'd love to hear from you. Send us a message.</p>
+    </div>
+
+    <!-- Centered form card -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+    <div style="background:{% if cat=='success' %}rgba(0,200,151,.15){% else %}rgba(239,68,68,.15){% endif %};border:1px solid {% if cat=='success' %}rgba(0,200,151,.3){% else %}rgba(239,68,68,.3){% endif %};border-radius:12px;padding:.85rem 1.1rem;margin-bottom:1rem;color:{% if cat=='success' %}#00C897{% else %}#ef4444{% endif %};font-size:.9rem;text-align:center">
+      {{ msg }}
+    </div>
+    {% endfor %}
+    {% endwith %}
+    <div class="contact-card">
+      <form action="{{ url_for('auth.contact_form') }}" method="POST" class="contact-form-simple" id="contactFormSimple">
+        <div class="form-group-simple">
+          <label>Full Name</label>
+          <div class="input-icon-group">
+            <i data-lucide="user" class="input-icon"></i>
+            <input type="text" name="full_name" placeholder="Enter your full name" required/>
+          </div>
+        </div>
+        <div class="form-group-simple">
+          <label>Email Address</label>
+          <div class="input-icon-group">
+            <i data-lucide="mail" class="input-icon"></i>
+            <input type="email" name="email" placeholder="your.email@example.com" required/>
+          </div>
+        </div>
+        <div class="form-group-simple">
+          <label>Message</label>
+          <div class="input-icon-group textarea-group">
+            <i data-lucide="message-circle" class="input-icon"></i>
+            <textarea name="message" rows="5" placeholder="Tell us what's on your mind..." required></textarea>
+          </div>
+        </div>
+        <button type="submit" class="contact-submit-simple">
+          <span>Send Message</span>
+          <i data-lucide="send"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════ FOOTER ═════════════════════════════════ -->
+<footer class="lfoot">
+  <div class="lfoot-grid">
+    <!-- Brand -->
+    <div class="lf-brand">
+      <h3 class="lf-brand-title">VITAPULSE</h3>
+      <p class="lf-brand-desc">Your journey to optimal health and fitness starts here. Transform your life with our holistic approach.</p>
+      <div class="lf-socials">
+        <a href="https://facebook.com" target="_blank" class="lf-social" title="Facebook">
+          <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </a>
+        <a href="https://twitter.com" target="_blank" class="lf-social" title="Twitter">
+          <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 002.856-3.515 9.953 9.953 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417a9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+        </a>
+        <a href="https://instagram.com" target="_blank" class="lf-social" title="Instagram">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor"/></svg>
+        </a>
+        <a href="https://linkedin.com" target="_blank" class="lf-social" title="LinkedIn">
+          <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.475-2.236-1.986-2.236-1.081 0-1.722.722-2.006 1.42-.103.249-.129.597-.129.946v5.439h-3.554s.05-8.818 0-9.736h3.554v1.378c.43-.664 1.199-1.609 2.923-1.609 2.135 0 3.752 1.395 3.752 4.402v5.565zM5.337 9.433c-1.144 0-1.915-.762-1.915-1.715 0-.953.77-1.715 1.958-1.715 1.187 0 1.914.762 1.937 1.715 0 .953-.75 1.715-1.98 1.715zm1.946 11.019H3.39V9.716h3.893v10.736zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        </a>
+      </div>
+    </div>
+    <!-- Quick Links -->
+    <div class="lf-col">
+      <h4>Quick Links</h4>
+      <a href="#home">Home</a>
+      <a href="#about">About Us</a>
+      <a href="#wellness">Wellness</a>
+      <!-- <a href="#bmi">BMI Calculator</a> -->
+    </div>
+    <!-- Services -->
+    <div class="lf-col">
+      <h4>Our Services</h4>
+      <a href="#">Personal Training</a>
+      <a href="#">Yoga Classes</a>
+      <a href="#">Nutrition Coaching</a>
+      <a href="#">Meditation</a>
+      <a href="#">Health Assessments</a>
+    </div>
+    <!-- Contact -->
+    <div class="lf-col">
+      <h4>Contact Us</h4>
+      <a href="https://maps.app.goo.gl/jxQmSUMJUWXsunno9" target="_blank" class="contact-link"><i data-lucide="map-pin"></i> Kathmandu, Putalisadak</a>
+      <a href="tel:+9779765682939" class="contact-link"><i data-lucide="phone"></i> +977 9765682939</a>
+      <a href="mailto:vitapulse123@gmail.com" class="contact-link"><i data-lucide="mail"></i> vitapulse123@gmail.com</a>
+    </div>
+  </div>
+
+  <div class="lfoot-bottom">
+    <p>© 2026 VITAPULSE. All rights reserved.</p>
+    <div class="lfoot-links">
+      <a href="{{ url_for('privacy_policy') }}">Privacy Policy</a>
+      <a href="{{ url_for('privacy_policy') }}">Terms of Service</a>
+      <a href="{{ url_for('privacy_policy') }}">Cookie Policy</a>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════ CHATBOT FLOAT BUTTON ══════════════════ -->
+<div class="chatbot-float" id="chatbotFloat">
+  <button class="chatbot-btn" id="chatbotToggle"><i data-lucide="message-circle"></i></button>
+  <div class="chatbot-win" id="chatbotWin">
+    <div class="cw-header">
+      <div class="cw-av"><i data-lucide="sparkles"></i></div>
+      <div><p class="cw-title">VitaPulse AI</p><p class="cw-sub">Your wellness assistant</p></div>
+      <div class="header-buttons">
+        <button id="expandChat"><i data-lucide="maximize-2"></i></button>
+        <button class="cw-close" id="cwClose"><i data-lucide="chevron-down"></i></button>
+      </div>
+    </div>
+    <div class="cw-body">
+      <div class="cw-msg cw-bot"><div class="cw-msg-av"><i data-lucide="sparkles"></i></div><div class="cw-bubble">Hi, I'm VitaPulse AI. How can I help you today?</div></div>
+      <div class="cw-quick"><p class="cw-quick-label">Quick questions:</p><div class="cw-quick-btns"><button class="cw-quick-btn">How many food items have I added?</button><button class="cw-quick-btn">Show my weekly stats</button><button class="cw-quick-btn">Give me a healthy recipe</button></div></div>
+    </div>
+    <div class="cw-input-wrap">
+      <textarea id="cwInput" placeholder="Type your message..." class="cw-input" rows="1"></textarea>
+      <button class="cw-send" id="cwSend"><i data-lucide="send" class="cw-send-icon"></i></button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+{% endblock %}

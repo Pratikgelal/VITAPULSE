@@ -1,0 +1,53 @@
+{% extends 'dashboard_layout.html' %}
+{% block title %}Admin Activity History — VitaPulse{% endblock %}
+{% block page_title %}Admin Activity History{% endblock %}
+{% block content %}
+<div class="nutr-page">
+  <div class="nutr-header">
+    <div class="nutr-title-group">
+      <div class="nutr-icon-wrap" style="background:rgba(59,130,246,.15);color:#3b82f6"><i data-lucide="clock"></i></div>
+      <div><h1 class="nutr-title">Admin Activity History</h1><p class="nutr-subtitle">View all admin actions and filter by type or search terms.</p></div>
+    </div>
+  </div>
+
+  <div class="nutr-card" style="margin-bottom:1.5rem">
+    <form method="GET" action="{{ url_for('admin.activity_history') }}" style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end;margin-bottom:1rem">
+      <div style="flex:1;min-width:220px">
+        <label style="font-size:.76rem;color:var(--muted);display:block;margin-bottom:.3rem">Filter by action</label>
+        <select name="history_action" class="nutr-input" style="width:100%">
+          {% for key, label in history_actions.items() %}
+          <option value="{{ key }}" {% if key == history_action %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div style="flex:2;min-width:220px">
+        <label style="font-size:.76rem;color:var(--muted);display:block;margin-bottom:.3rem">Search history</label>
+        <input type="text" name="history_query" value="{{ history_query }}" placeholder="Search admin actions, user names, details" class="nutr-input" style="width:100%">
+      </div>
+      <button type="submit" class="nutr-btn nutr-btn-teal" style="height:40px;align-self:flex-end">Filter</button>
+    </form>
+
+    <div style="display:grid;gap:.75rem">
+      {% if history %}
+        {% for item in history %}
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:.75rem;padding:1rem;display:grid;grid-template-columns:1fr auto;gap:.75rem;align-items:start">
+          <div>
+            <div style="font-size:.95rem;font-weight:600;color:var(--text)">{{ item.action.replace('_', ' ') | title }}</div>
+            <div style="color:var(--muted);font-size:.84rem;margin:.35rem 0">{{ item.details }}</div>
+            {% if item.target_user_name %}
+            <div style="color:var(--muted);font-size:.8rem">Target: {{ item.target_user_name }}{% if item.target_user_id %} (ID {{ item.target_user_id }}){% endif %}</div>
+            {% endif %}
+          </div>
+          <div style="text-align:right;min-width:120px">
+            <div style="font-size:.82rem;color:#475569">{{ item.admin_name }}</div>
+            <div style="font-size:.75rem;color:#94a3b8;margin-top:.35rem">{{ item.created_at }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+      <div style="padding:1rem;color:var(--muted);text-align:center">No admin activity found for this filter.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

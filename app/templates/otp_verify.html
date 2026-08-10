@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}Verify Code — VitaPulse{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}"/>
+{% endblock %}
+
+{% block body %}
+<a href="{{ url_for('auth.forgot_password') }}" class="auth-back">
+  <i data-lucide="arrow-left"></i><span>Back</span>
+</a>
+
+<div class="auth-page forgot-page">
+  <div class="auth-right">
+    <div class="auth-right-inner">
+      <div class="auth-card">
+        <div class="auth-card-header">
+          <div class="auth-step-icon"><i data-lucide="shield-check"></i></div>
+          <h2 class="auth-card-h2">Enter Verification Code</h2>
+          <p class="auth-card-sub" style="margin-bottom:.6rem">We sent a {{ otp_length }}-digit code to</p>
+          <span class="auth-email-pill"><i data-lucide="mail"></i>{{ email }}</span>
+        </div>
+
+        <!-- Hidden resend form to avoid nested forms -->
+        <form id="resendForm" action="{{ url_for('auth.forgot_resend') }}" method="POST" style="display:none;"></form>
+
+        <form action="{{ url_for('auth.forgot_verify_post') }}" method="POST" id="otpForm" novalidate>
+          <input type="hidden" name="otp" id="otpHidden"/>
+          <div class="otp-row" id="otpRow">
+            {% for i in range(otp_length) %}
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="otp-box" autocomplete="one-time-code" {% if loop.first %}autofocus{% endif %}/>
+            {% endfor %}
+          </div>
+
+          <div class="otp-timer-row">
+            <span class="otp-timer" id="otpTimerWrap">
+              Code expires in <b id="otpTimer">02:00</b>
+            </span>
+            <button type="submit" form="resendForm" class="otp-resend-btn" id="resendBtn" disabled>Resend code</button>
+          </div>
+
+          <button type="submit" class="auth-submit">Verify Code</button>
+        </form>
+
+        <p class="auth-switch">Entered the wrong email? <a href="{{ url_for('auth.forgot_password') }}">Start over</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const boxes = Array.from(document.querySelectorAll('.otp-box'));
+  const hidden = document.getElementById('otpHidden');
+  const row = document.getElementById('otpRow');
+  const form = document.getElementById('otpForm');
+
+  function syncHidden() {
+    hidden.value = boxes.map(b => b.value).join('');
+  }
+
+  boxes.forEach((box, i) => {
+    box.addEventListener('input', () => {
+      box.value = box.value.replace(/[^0-9]/g, '').slice(0, 1);
+      box.classList.toggle('filled', box.value !== '');
+      if (box.value && i < boxes.length - 1) boxes[i + 1].focus();
+      syncHidden();
+    });
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !box.value && i > 0) {
+        boxes[i - 1].focus();
+        boxes[i - 1].value = '';
+        boxes[i - 1].classList.remove('filled');
+        syncHidden();
+      }
+    });
+    box.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const digits = (e.clipboardData.getData('text') || '').replace(/[^0-9]/g, '').split('');
+      digits.forEach((d, idx) => { if (boxes[idx]) { boxes[idx].value = d; boxes[idx].classList.add('filled'); } });
+      const next = boxes[Math.min(digits.length, boxes.length - 1)];
+      if (next) next.focus();
+      syncHidden();
+    });
+  });
+
+  form.addEventListener('submit', (e) => {
+    syncHidden();
+    if (hidden.value.length < boxes.length) {
+      e.preventDefault();
+      row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
+    }
+  });
+
+  // If the server flashed an error (wrong/expired code), shake to draw attention.
+  {% if get_flashed_messages(category_filter=['error']) %}
+  row.classList.add('shake');
+  {% endif %}
+
+  // ── Countdown timer ──────────────────────────────────────────
+  let secondsLeft = {{ seconds_left|default(0)|int }};
+  const timerEl = document.getElementById('otpTimer');
+  const timerWrap = document.getElementById('otpTimerWrap');
+  const resendBtn = document.getElementById('resendBtn');
+
+  function render() {
+    const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+    const s = String(secondsLeft % 60).padStart(2, '0');
+    timerEl.textContent = `${m}:${s}`;
+    if (secondsLeft <= 0) {
+      timerWrap.innerHTML = 'Your code has expired.';
+      resendBtn.disabled = false;
+    } else {
+      resendBtn.disabled = true;
+    }
+  }
+  render();
+  const tick = setInterval(() => {
+    secondsLeft -= 1;
+    render();
+    if (secondsLeft <= 0) clearInterval(tick);
+  }, 1000);
+})();
+</script>
+{% endblock %}
